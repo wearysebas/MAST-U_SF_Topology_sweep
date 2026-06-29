@@ -1,0 +1,98 @@
+DEBUG:
+  verbose:
+    grid_generation: 0
+    patch_generation: 1
+    target_plates: 1
+  visual:
+    find_NSEW: 0
+    gridue: 0
+    patch_map: 0
+    subgrid: 0
+eqdsk: g_p49465_t0.70044
+grid_settings:
+  grid_generation:
+    distortion_correction:
+      all:
+        active: true
+        resolution: 1000
+        theta_max: 140.0
+        theta_min: 40.0
+      H1:
+        active: true
+        resolution: 1000
+        theta_max: 135.0
+        theta_min: 45.0
+      H2:
+        active: true
+        resolution: 1000
+        theta_max: 135.0
+        theta_min: 45.0
+      H3:
+        active: true
+        resolution: 1000
+        theta_max: 135.0
+        theta_min: 45.0
+    np_default: 8
+    nr_default: 16
+    nr_2: 2
+    poloidal_f_default: x, x
+    radial_f_default: x, x
+  guard_cell_eps: 0.0001
+  nlevs: 30
+  num_xpt: 2
+  patch_generation:
+    xpt1_E_tilt: 0.15
+    xpt1_W_tilt: -0.85 #-0.6
+    xpt1_S_tilt: -2.28
+    rmagx_shift: 0.0
+    xpt2_E_tilt: -0.6
+    xpt2_W_tilt: 0.0
+    strike_pt_loc: target_plates
+    # strike_pt_loc: limiter
+    magx_tilt_1: 0.0
+    magx_tilt_2: 0.0
+    use_xpt1_E: true
+    use_xpt1_W: true
+    use_xpt1_S: true
+    use_xpt2_E: false
+    use_xpt2_W: false
+    zmagx_shift: 0.0
+    core_split_point_ratio: 0.2
+    pf_split_point_ratio: 0.3
+  psi_1: 1.06 # 1.06
+  psi_2: 1.0501 #0.97
+  psi_core: 0.85
+  psi_pf_1: 0.98 #0.97
+  psi_pf_2: 0.985 #1.06
+  rmagx: 0.95
+  rxpt: 0.65
+  rxpt2: 0.69
+  view_mode: filled
+  zmagx: -0.01
+  zxpt: -1.22
+  zxpt2: -1.34
+  up_down_symmetry: false
+  remove_upper_divertor: true
+integrator_settings:
+  dt: 0.01
+  eps: 5.0e-05
+  first_step: 5.0e-05
+  max_step: 0.064
+  step_ratio: 0.02
+  tol: 0.005
+limiter:
+  use_efit_bounds: True
+  efit_buffer_r: 0.15
+  efit_buffer_z: 0.7
+limiter:
+  file: 'simplified_limiter_mastu.txt'
+  use_efit_bounds: false
+target_plates:
+  plate_E2:
+    file: E1_target.txt
+  plate_W2:
+    file: E2_target.txt
+  plate_W1:
+    file: W1_target.txt
+  plate_E1:
+    file: W2_target.txt

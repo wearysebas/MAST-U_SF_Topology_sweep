@@ -1,0 +1,308 @@
+nout = 1000
+timestep = 1
+
+MZ = 1                  # points in z
+NXPE = 1                # partitions in x
+
+# Initial conditions
+tnorm_setting = 1
+initial_ti = 25 / tnorm_setting
+initial_ne = 0.5e18 / hermes:Nnorm    # Nm-3
+initial_pi = initial_ti * initial_ne
+
+[input]
+error_on_unused_options = false #switch to true
+
+[mesh]
+file = "/users/sr1937/scratch/Hermes-Final-Pro-Max/Hermes-3/relax-phi/mastu_sf75p_bout.grd.nc"
+extrapolate_y = false
+
+[mesh:paralleltransform]
+type = shifted
+
+#######################solver########################
+[solver]
+diagnose_failures = true
+# output_trigger = residual_ratio  # Trigger an output based on the ratio of residuals
+# output_residual_ratio = 0.5     # Output when global residual is multiplied by this
+
+equation_form = pseudo_transient
+pseudo_strategy = inverse_residual
+
+timestep = 1e-1     # Starting timestep 
+dt_min_reset = 1e-1 # Minimum timestep
+
+diagnose = true
+type = snes
+snes_type = newtontr
+ksp_type = fgmres #Change 
+pc_type = lu
+max_nonlinear_iterations = 20
+atol = 1e-6
+rtol = 1e-4
+stol = 1e-12
+maxf = 2000
+maxl = 200
+
+matrix_free_operator = false
+lag_jacobian = 50
+jacobian_persists = true
+
+timestep_control = pid_nonlinear_its
+target_its = 5
+kP = 0.233
+kI = 0.133
+kD = 0.0
+
+# timestep_control = residual_ratio  # Use global residual
+# timestep_factor = 1.05              # Constant timestep factor
+
+[petsc]
+snes_ksp_ew = true
+
+# STRUMPACK as factorization backend for ILU/LU
+pc_factor_mat_solver_type = strumpack
+
+mat_strumpack_reordering = metis  # try amd/rcm if needed
+mat_strumpack_colperm = true      # allow column permutation for nonzero diagonal
+pc_factor_shift_type = NONZERO
+pc_factor_shift_amount = 1e-12
+
+#######################solver########################
+[hermes]
+components = (d+, d, e, c,  braginskii_collisions, 
+                braginskii_heat_exchange,
+                relax_potential,
+                sheath_boundary_simple,
+                braginskii_friction,
+                braginskii_conduction,
+                recycling, sound_speed, reactions)
+
+Nnorm = 1e+17  # Reference density [m^-3]                        # Keep as this for now
+Bnorm = 1   # Reference magnetic field [T]
+Tnorm = 1 #tnorm_setting   # Reference temperature [eV]
+qe = 1.60218e-19
+Mp = 1.67262e-27
+Cs0 = sqrt(qe * Tnorm / Mp)
+Omega_ci = qe * Bnorm / Mp
+rho_s0 = Cs0 / Omega_ci
+
+[relax_potential]
+exb_advection = false
+evolve_vorticity = false
+lambda_1 = 1e9
+lambda_2 = 1
+
+[braginskii_collisions]
+diagnose = true
+electron_electron = true
+ion_ion = true
+electron_ion = true
+electron_neutral = false
+ion_neutral = false             # double counting with CX if true
+neutral_neutral = false
+
+################################################################
+# Ions
+
+[d+]
+type = evolve_density, evolve_momentum, evolve_pressure, anomalous_diffusion
+
+AA = 2
+charge = 1
+
+thermal_conduction = true
+conduction_collisions_mode = braginskii
+
+kappa_limit_alpha = -1
+eta_limit_alpha = -1
+# Change to match david
+
+recycle_as = d
+target_recycle = true
+target_recycle_multiplier = 0.99
+target_recycle_energy = 3.5
+
+sol_recycle = false
+sol_recycle_multiplier = 0.99
+sol_recycle_energy = 3.5
+
+pfr_recycle = false
+pfr_recycle_multiplier = 0.99
+pfr_recycle_energy = 3.5
+
+neutral_pump = true 
+pump_recycle_multiplier = 0.99
+
+target_fast_recycle_energy_factor = 0.48        # Keep as same
+target_fast_recycle_fraction = 0.8             # Keep as same
+
+anomalous_nu = 2 # 0.2    ### change to davids
+diagnose = true
+
+[Nd+]
+
+function = initial_ne                           # initial conditions (see above)
+
+# Small uniform particle source everywhere for numerical stabilisation.
+# Keeps cells from running dry (density -> 0) which makes the Newton solve fail.
+# 1e-5 is in NORMALISED units; the input field is SI [m^-3/s] and Hermes divides
+# it by Nnorm*Omega_ci, so multiplying back gives exactly 1e-5 normalised.
+# No source_only_in_core here, so it applies across the whole domain.
+source = 1e-5 * hermes:Nnorm * hermes:Omega_ci   # ~9.6e19 m^-3/s in SI
+
+bndry_core = neumann
+bndry_sol = neumann
+bndry_pf = neumann
+bndry_all = neumann   # All boundaries neumann  # Keep as neumann
+
+[NVd+]
+bndry_sol = neumann
+bndry_core = neumann
+bndry_pf = neumann
+
+[Vd+]
+bndry_sol = neumann
+bndry_core = neumann
+bndry_pf = neumann
+
+[Pd+]
+
+function = initial_pi
+bndry_core = neumann
+bndry_sol = neumann
+bndry_pf = neumann  
+bndry_all = neumann   # All boundaries neumann
+
+# Core source
+power_in = 0.5 # 0.3   # MW
+core_volume = 0.29689 #0.17737   # m^3
+pressure_source = power_in * 1e6 * 2/3 / core_volume
+source = H(x) * H(0.035-x) * pressure_source #0.007 #0.071
+source_only_in_core = true
+
+
+################################################################
+# Neutrals
+
+[d]
+type = neutral_mixed, neutral_boundary
+evolve_momentum = true                  # make sure on
+precondition = false   # currently preconditioner is not good
+diffusion_collisions_mode = afn
+
+# Added to match the ST40 branch
+flux_limit = 1
+neutral_lmax = 0.1 # it should be 0.1 m not 100
+# Added to match the ST40 branch for 94974 branch
+double_count_lmax = false
+legacy_thermal_speed = false
+legacy_limiter_form = false
+
+
+AA = 2
+diagnose = true
+#diagnose_eqns = true
+
+output_ddt = true
+
+neutral_boundary_sol = true
+neutral_boundary_pfr = true
+neutral_boundary_upper_y = true
+neutral_boundary_lower_y = true
+
+target_energy_refl_factor = 0.7                # how much energy is kept during fast reflection
+sol_energy_refl_factor = 0.67
+pfr_energy_refl_factor = 0.67
+
+target_fast_refl_fraction = 0.8                # how likely to fast reflection (keep numbers same)
+sol_fast_refl_fraction = 0.7
+pfr_fast_refl_fraction = 0.7
+
+kappa_limit_alpha = 1
+
+[Pd]
+bndry_sol = neumann  # This prevents advection of density or energy out of the SOL
+bndry_core = neumann
+bndry_all = neumann
+
+[Nd]
+bndry_sol = neumann
+bndry_core = neumann
+bndry_all = neumann
+
+[NVd]
+bndry_sol = neumann
+bndry_core = neumann
+bndry_pf = neumann
+
+[Vd]
+bndry_sol = neumann
+bndry_core = neumann
+bndry_pf = neumann
+
+# These are defaults
+##################
+[Td]
+bndry_sol = neumann
+bndry_all = neumann
+
+[Dnnd]
+bndry_all = neumann
+
+################################################################
+# Electrons
+
+[e]
+# Set electron density from quasineutrality,
+# and parallel flow from ion flow, assuming no currents
+type = quasineutral, evolve_pressure, evolve_momentum, anomalous_diffusion
+
+AA = 1/1836
+charge = -1
+thermal_conduction = true
+kappa_limit_alpha = -1 #0.3 # matches David now
+diagnose = true
+conduction_collisions_mode = braginskii
+
+
+[Pe]
+function = initial_pi
+bndry_core = neumann
+bndry_sol = neumann
+bndry_pf = neumann
+bndry_all = neumann   # All other boundaries low density
+
+# Core source
+power_in = 0.5 # 0.3   # MW
+core_volume = 0.29689 #0.17737   # m^3
+pressure_source = power_in * 1e6 * 2/3 / core_volume
+source = H(x) * H(0.035-x) * pressure_source
+source_only_in_core = true
+
+################################################################
+
+[c]
+type = fixed_fraction_carbon
+fraction = 0.0
+no_core_radiation = true
+diagnose = true   # Saves Rc (R + section name)
+
+################################################################
+[sheath_boundary_simple]
+gamma_i = 2.5   # matches David now
+gamma_e = 4.5   # matches David now
+
+[recycling]
+
+species = d+
+
+[reactions]
+
+diagnose = true
+
+type = (
+        d + e -> d+ + 2e,     # Deuterium ionisation
+        d+ + e -> d,          # Deuterium recombination
+        d + d+ -> d+ + d,     # Charge exchange
+       )

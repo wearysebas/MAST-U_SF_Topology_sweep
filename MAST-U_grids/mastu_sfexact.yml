@@ -1,0 +1,129 @@
+DEBUG:
+  verbose:
+    grid_generation: 0
+    patch_generation: 1
+    target_plates: 1
+  visual:
+    find_NSEW: 0
+    gridue: 0
+    patch_map: 0
+    subgrid: 0
+eqdsk: g049467.070005_modified
+grid_settings:
+  grid_generation:
+    distortion_correction:
+      all:
+        active: true
+        resolution: 1000
+        theta_max: 120.0
+        theta_min: 60.0
+      I1:
+        active: true
+        resolution: 1000
+        theta_max: 100.0
+        theta_min: 80.0
+      I2:
+        active: true
+        resolution: 1000
+        theta_max: 100.0
+        theta_min: 80.0
+      A1:
+        active: false
+      # A2:
+      #   active: false
+      A3:
+        active: false
+      # H1:
+      #   active: false
+      # G1:
+      #   active: false
+      # B2:
+      #   active: true
+      #   resolution: 1000
+      #   theta_max: 140.0
+      #   theta_min: 40.0
+    # np_default: 6
+    # nr_default: 8
+    # np_B: 10
+    # np_E: 10
+    # np_F: 1
+    # nr_2: 1
+    # nr_1: 4
+    # nr_3: 12
+    # np_default: 8
+    # nr_default: 8
+    #np_A: 9
+    #np_E: 10
+    #np_C: 10
+    #np_G: 6
+    #np_I: 9
+    #np_H: 16
+    np_F: 2
+    # nr_2: 4
+    np_default: 8
+    nr_default: 14
+    nr_2: 2
+    poloidal_f_default: x, x
+    radial_f_default: x, x
+    radial_f_1: x, 1-(1-exp(-(1-x)/0.5))/(1-exp(-1/0.5))
+    # radial_f_3: x, (1-exp(-(x)/0.5))/(1-exp(-1/0.5))
+    # radial_f_2: x, 1-(1-exp(-(1-x)/0.5))/(1-exp(-1/0.5))
+    # poloidal_f_A: x, 1-(1-exp(-(1-x)/0.5))/(1-exp(-1/0.5))
+    # poloidal_f_F: x, (1-exp(-(x)/0.8))/(1-exp(-1/0.8))
+    poloidal_f_B: x, 1-(1-exp(-(1-x)/0.5))/(1-exp(-1/0.5))
+    poloidal_f_E: x, (1-exp(-(x)/0.4))/(1-exp(-1/0.4))
+  guard_cell_eps: 0.0001
+  nlevs: 30
+  num_xpt: 2
+  patch_generation:
+    xpt1_E_tilt: 0.3
+    xpt1_W_tilt: -0.8
+    rmagx_shift: 0.0
+    xpt2_E_tilt: -0.65
+    xpt2_W_tilt: 0.6
+    strike_pt_loc: target_plates
+    magx_tilt_1: 0.0
+    magx_tilt_2: 0.0
+    use_xpt1_E: true
+    use_xpt1_W: true
+    use_xpt2_E: true
+    use_xpt2_W: true
+    zmagx_shift: 0.0
+  psi_1: 1.06
+  psi_2: 0.97
+  psi_core: 0.85
+  psi_pf_1: 0.963
+  psi_pf_2: 1.05
+  rmagx: 0.95
+  rxpt: 0.65
+  rxpt2: 0.69
+  view_mode: filled
+  zmagx: -0.01
+  zxpt: -1.22
+  zxpt2: -1.34
+  up_down_symmetry: false
+integrator_settings:
+  dt: 0.01
+  eps: 5.0e-05
+  first_step: 5.0e-05
+  max_step: 0.064
+  step_ratio: 0.02
+  tol: 0.005
+# limiter:
+#   use_efit_bounds: True
+#   efit_buffer_r: 0.15
+#   efit_buffer_z: 0.7
+limiter:
+  file: 'target_plates/simplified_limiter_mastu.txt'
+  use_efit_bounds: false
+  # zshift: 0.00
+  # rshift: 0.00
+target_plates:
+  plate_E1:
+    file: target_plates/E1_target.txt
+  plate_E2:
+    file: target_plates/E2_target.txt
+  plate_W1:
+    file: target_plates/W1_target.txt
+  plate_W2:
+    file: target_plates/W2_target.txt

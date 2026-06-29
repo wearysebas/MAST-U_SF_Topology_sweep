@@ -1,0 +1,54 @@
+grid_settings:
+  num_xpt: 1
+  nlevs: 30
+  view_mode: filled
+  guard_cell_eps: 0.0001
+  psi_1: 1.05
+  psi_core: 0.85
+  psi_pf_1: 0.99
+  patch_generation:
+    strike_pt_loc: target_plates
+    rmagx_shift: 0.0
+    zmagx_shift: 0.0
+  grid_generation:
+    np_default: 12
+    np_D: 14
+    nr_default: 14
+    poloidal_f_default: x, x
+    radial_f_default: x, x
+    distortion_correction:
+      all:
+        active: false
+        resolution: 1000
+        theta_max: 120.0
+        theta_min: 60.0
+  remove_upper_divertor: true
+  rmagx: 0.959459957
+  zmagx: -7.28187038e-13
+  rxpt: 0.6719487819842037
+  zxpt: -1.2442083285541754
+integrator_settings:
+  dt: 0.01
+  eps: 5.0e-05
+  first_step: 5.0e-05
+  max_step: 0.064
+  step_ratio: 0.02
+  tol: 0.005
+eqdsk: /Users/sruiz/Dev/PhD/freegs/MAST-U_Topology_Sweep/mastu_lsn_freegs.geqdsk
+dir_settings:
+  eqdsk: .
+  limiter: .
+  target_plates: .
+  patch_data: .
+target_plates:
+  plate_W1:
+    file: /Users/sruiz/Dev/PhD/freegs/MAST-U_Topology_Sweep/mastu_lsn_freegs_ingrid/W1_target.txt
+  plate_E1:
+    file: /Users/sruiz/Dev/PhD/freegs/MAST-U_Topology_Sweep/mastu_lsn_freegs_ingrid/E1_target.txt
+  plate_W2:
+    file: ''
+  plate_E2:
+    file: ''
+limiter:
+  file: /Users/sruiz/Dev/PhD/INGRID_Final/INGRID/my_examples/MAST-U/SF- ideal/SFminus_LFS/target_plates/simplified_limiter_mastu.txt
+  use_efit_bounds: false
